@@ -1,0 +1,10 @@
+(library
+ (name surface)
+ (private_modules lexer parser syntax)
+ (libraries kernel menhirLib))
+
+(ocamllex lexer)
+
+(menhir
+ (modules parser)
+ (flags --strict --table))

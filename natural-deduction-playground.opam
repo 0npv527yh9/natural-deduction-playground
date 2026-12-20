@@ -4,6 +4,8 @@ synopsis: "Interactive natural deduction playground"
 depends: [
   "dune" {>= "3.20"}
   "ocaml" {= "5.5.2"}
+  "menhir" {build}
+  "menhirLib"
   "ocaml-lsp-server" {with-dev-setup}
   "ocamlformat" {with-dev-setup}
   "odoc" {with-doc}

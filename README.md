@@ -4,15 +4,15 @@
 
 処理系を OCaml、Web UI を TypeScript で実装し、js_of_ocaml を利用して GitHub Pages で公開することを目指す。
 
-型体系や推論規則、実装方針の詳細は [DESIGN.md](docs/DESIGN.md) を参照。
+型体系や推論規則、実装方針の詳細は [DESIGN.md](docs/DESIGN.md)、表層言語の仕様は [LANGUAGE.md](docs/LANGUAGE.md) を参照。
 
 ## 開発状況
 
-現在は STLC のカーネル（段階 1）まで実装・検証が完了した段階。
+現在は STLC の表層処理（段階 2）まで実装・検証が完了した段階。
 
 - [x] 初期設計・開発環境の整備
 - [x] STLC のカーネル
-- [ ] STLC の表層言語
+- [x] STLC の表層言語
 - [ ] STLC の証明構築
 - [ ] Web UI（含意断片）
 - [ ] 直観主義命題論理への拡張
@@ -39,4 +39,4 @@ dune build
 dune runtest
 ```
 
-`lib/` に STLC のカーネル、`test/` に型検査と型付け導出のテストを置く。
+`lib/kernel/` に STLC のカーネル、`lib/surface/` に表層処理、`test/` にそれぞれのテストを置く。

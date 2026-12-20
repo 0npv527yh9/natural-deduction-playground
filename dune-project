@@ -1,4 +1,5 @@
 (lang dune 3.20)
+(using menhir 3.0)
 (name natural-deduction-playground)
 (generate_opam_files true)
 
@@ -8,5 +9,7 @@
  (allow_empty)
  (depends
   (ocaml (= 5.5.2))
+  (menhir :build)
+  menhirLib
   (ocaml-lsp-server :with-dev-setup)
   (ocamlformat :with-dev-setup)))
