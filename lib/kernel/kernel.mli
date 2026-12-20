@@ -26,13 +26,14 @@ type error =
 val validate_type : atoms:string list -> ty -> (unit, error) result
 (** Validate the type against the declared atoms. *)
 
-val infer : atoms:string list -> context -> term -> (derivation, error) result
+val infer :
+  atoms:string list -> context:context -> term -> (derivation, error) result
 (** Validate the context and infer the type of a complete term. *)
 
 val check :
   atoms:string list ->
+  context:context ->
   expected:ty ->
-  context ->
   term ->
   (derivation, error) result
 (** Check a complete term against its expected type. *)

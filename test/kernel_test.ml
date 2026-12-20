@@ -16,7 +16,7 @@ let expect_error test_name expected_error = function
   | _ -> failwith (test_name ^ ": expected matching error")
 
 let verify test_name term expected =
-  ignore (expect_ok test_name (check ~atoms ~expected [] term))
+  ignore (expect_ok test_name (check ~atoms ~context:[] ~expected term))
 
 let () =
   verify "identity" (Lambda ("x", p, Var 0)) (p @-> p);
@@ -55,7 +55,7 @@ let () =
 let () =
   let context = [ ("f", p @-> q); ("x", p) ] in
   let term = App (Var 0, Var 1) in
-  let derivation = expect_ok "application" (infer ~atoms context term) in
+  let derivation = expect_ok "application" (infer ~atoms ~context term) in
   assert (derivation.context = context);
   assert (derivation.term = term);
   assert (derivation.ty = q);
@@ -69,7 +69,7 @@ let () =
       assert (fn_premise.premises = [] && arg_premise.premises = [])
   | _ -> failwith "application: expected two premises");
   let term = Lambda ("x", p, Var 0) in
-  let derivation = expect_ok "abstraction" (infer ~atoms [] term) in
+  let derivation = expect_ok "abstraction" (infer ~atoms ~context:[] term) in
   assert (derivation.context = []);
   assert (derivation.term = term);
   assert (derivation.ty = p @-> p);
@@ -84,22 +84,24 @@ let () =
 let () =
   expect_error "unrelated assumption"
     (Type_mismatch { expected = q; actual = p })
-    (check ~atoms ~expected:q [ ("x", p) ] (Var 0));
-  expect_error "unbound variable" (Unbound_variable 0) (infer ~atoms [] (Var 0));
+    (check ~atoms ~context:[ ("x", p) ] ~expected:q (Var 0));
+  expect_error "unbound variable" (Unbound_variable 0)
+    (infer ~atoms ~context:[] (Var 0));
   expect_error "negative index" (Unbound_variable (-1))
-    (infer ~atoms [ ("x", p) ] (Var (-1)));
+    (infer ~atoms ~context:[ ("x", p) ] (Var (-1)));
   expect_error "out of scope" (Unbound_variable 1)
-    (infer ~atoms [] (Lambda ("x", p, Var 1)));
+    (infer ~atoms ~context:[] (Lambda ("x", p, Var 1)));
   expect_error "sibling scope" (Unbound_variable 0)
-    (infer ~atoms [] (App (Lambda ("x", p, Var 0), Var 0)));
+    (infer ~atoms ~context:[] (App (Lambda ("x", p, Var 0), Var 0)));
   expect_error "non-function" (Expected_function p)
-    (infer ~atoms [ ("x", p) ] (App (Var 0, Var 0)));
+    (infer ~atoms ~context:[ ("x", p) ] (App (Var 0, Var 0)));
   expect_error "argument type mismatch"
     (Type_mismatch { expected = p; actual = q })
-    (infer ~atoms [ ("f", p @-> q); ("x", q) ] (App (Var 0, Var 1)));
+    (infer ~atoms ~context:[ ("f", p @-> q); ("x", q) ] (App (Var 0, Var 1)));
   expect_error "undeclared atom in annotation" (Unknown_atom "S")
-    (infer ~atoms [] (Lambda ("x", undeclared_atom, Var 0)));
+    (infer ~atoms ~context:[] (Lambda ("x", undeclared_atom, Var 0)));
   expect_error "undeclared atom in unused context" (Unknown_atom "S")
-    (infer ~atoms [ ("x", p); ("y", p @-> undeclared_atom) ] (Var 0));
+    (infer ~atoms ~context:[ ("x", p); ("y", p @-> undeclared_atom) ] (Var 0));
   expect_error "undeclared atom in expected type" (Unknown_atom "S")
-    (check ~atoms ~expected:(p @-> undeclared_atom) [] (Lambda ("x", p, Var 0)))
+    (check ~atoms ~context:[] ~expected:(p @-> undeclared_atom)
+       (Lambda ("x", p, Var 0)))

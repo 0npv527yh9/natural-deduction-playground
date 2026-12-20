@@ -36,7 +36,7 @@ let match_type ~expected actual =
   if expected = actual then Ok ()
   else Error (Type_mismatch { expected; actual })
 
-let rec infer_term ~atoms context term =
+let rec infer_term ~atoms ~context term =
   match term with
   | Var index -> (
       if index < 0 then Error (Unbound_variable index)
@@ -48,7 +48,9 @@ let rec infer_term ~atoms context term =
   | Lambda (parameter_name, parameter_type, body) ->
       let* () = validate_type ~atoms parameter_type in
       let* body_premise =
-        infer_term ~atoms ((parameter_name, parameter_type) :: context) body
+        infer_term ~atoms
+          ~context:((parameter_name, parameter_type) :: context)
+          body
       in
       Ok
         {
@@ -59,10 +61,10 @@ let rec infer_term ~atoms context term =
           premises = [ body_premise ];
         }
   | App (fn, arg) -> (
-      let* fn_premise = infer_term ~atoms context fn in
+      let* fn_premise = infer_term ~atoms ~context fn in
       match fn_premise.ty with
       | Implication (antecedent, consequent) ->
-          let* arg_premise = infer_term ~atoms context arg in
+          let* arg_premise = infer_term ~atoms ~context arg in
           let* () = match_type ~expected:antecedent arg_premise.ty in
           Ok
             {
@@ -72,14 +74,15 @@ let rec infer_term ~atoms context term =
               rule = Imp_elim;
               premises = [ fn_premise; arg_premise ];
             }
-      | non_function_type -> Error (Expected_function non_function_type))
+      | Atom _ as non_function_type ->
+          Error (Expected_function non_function_type))
 
-let infer ~atoms context term =
+let infer ~atoms ~context term =
   let* () = validate_context ~atoms context in
-  infer_term ~atoms context term
+  infer_term ~atoms ~context term
 
-let check ~atoms ~expected context term =
+let check ~atoms ~context ~expected term =
   let* () = validate_type ~atoms expected in
-  let* derivation = infer ~atoms context term in
+  let* derivation = infer ~atoms ~context term in
   let* () = match_type ~expected derivation.ty in
   Ok derivation
